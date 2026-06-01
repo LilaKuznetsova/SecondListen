@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Listen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Figtree:wght@400;500;700;900&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+:root {
+  --blue:    #2C00BA;
+  --blue-mid:#1B006C;
+  --blue-deep:#0a0035;
+  --burg:    #420005;
+  --green:   #09FF3B;
+  --silver:  #CCCCCC;
+  --silver2: #e8e8e8;
+  --white:   #f4f2ff;
+  --muted:   rgba(204,204,204,0.5);
+  --border:  rgba(204,204,204,0.12);
+  --serif:   'Inter', system-ui, sans-serif;
+  --fluid:   'Figtree', sans-serif;
+  --mono:    'DM Mono', monospace;
+  --sans:    'Inter', system-ui, sans-serif;
+}
+ 
+html { scroll-behavior: smooth; }
+ 
+body {
+  background: var(--blue-deep);
+  color: var(--white);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  cursor: default;
+}
+ 
+/* custom cursor dot */
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s;
+  mix-blend-mode: screen;
+}
+ 
+::selection { background: var(--green); color: var(--blue-deep); }
+ 
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+ 
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.25rem 3rem;
+  border-bottom: 0.5px solid var(--border);
+  background: rgba(10,0,53,0.75);
+  backdrop-filter: blur(20px);
+}
+ 
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+ 
+.nav-logo .fluid-word {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--green);
+  letter-spacing: 0;
+}
+ 
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+ 
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+ 
+.nav-links a:hover { color: var(--white); }
+ 
+.nav-cta {
+  color: var(--blue-deep) !important;
+  background: var(--green);
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  transition: opacity 0.2s !important;
+}
+ 
+.nav-cta:hover { opacity: 0.85; }
+ 
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+ 
+/* hero bg orbs */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 65% at 75% 50%, rgba(44,0,186,0.6) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 20% 80%, rgba(27,0,108,0.8) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 30% at 60% 10%, rgba(9,255,59,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+ 
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10rem 3rem 6rem 4.5rem;
+  position: relative; z-index: 2;
+}
+ 
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.75rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.2s forwards;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+ 
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 28px; height: 1px;
+  background: var(--green);
+}
+ 
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 5.5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.35s forwards;
+}
+ 
+.hero-title-fluid {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: clamp(3.5rem, 6vw, 6.2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--green);
+  display: block;
+  margin-bottom: 0.2rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.5s forwards;
+  letter-spacing: 0.01em;
+}
+ 
+.hero-title-2 {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 5.5vw, 5.5rem);
+  font-weight: 400;
+  
+  line-height: 1.05;
+  color: rgba(204,204,204,0.6);
+  opacity: 0;
+  animation: fadeUp 0.7s 0.62s forwards;
+}
+ 
+.hero-body {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  
+  line-height: 1.8;
+  color: rgba(204,204,204,0.65);
+  max-width: 38ch;
+  margin: 2rem 0 2.5rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.75s forwards;
+}
+ 
+.hero-actions {
+  display: flex; gap: 1rem; align-items: center;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.9s forwards;
+}
+ 
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--green);
+  color: var(--blue-deep);
+  padding: 0.9rem 2rem;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+  font-weight: 400;
+}
+ 
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(9,255,59,0.3); }
+ 
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--silver);
+  padding: 0.9rem 2rem;
+  border: 0.5px solid rgba(204,204,204,0.25);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+ 
+.btn-ghost:hover { border-color: var(--silver); color: var(--white); }
+ 
+/* GLASS VINYL */
+.hero-right {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  z-index: 2;
+}
+ 
+.vinyl-scene {
+  position: relative;
+  width: 380px; height: 380px;
+  opacity: 0;
+  animation: fadeIn 1.4s 0.5s forwards;
+}
+ 
+/* outer glow ring */
+.vinyl-glow {
+  position: absolute; inset: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(44,0,186,0.4) 0%, transparent 70%);
+  animation: pulse 4s ease-in-out infinite;
+}
+ 
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+ 
+.vinyl-body {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  position: relative;
+  animation: spin 20s linear infinite;
+}
+ 
+/* The SVG vinyl is inline below */
+.vinyl-label-overlay {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: rgba(10, 0, 53, 0.6);
+  backdrop-filter: blur(12px);
+  border: 0.5px solid rgba(204,204,204,0.15);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 10;
+  animation: spin-reverse 20s linear infinite;
+}
+ 
+@keyframes spin-reverse { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(-360deg); } }
+ 
+.vinyl-label-text {
+  font-family: var(--serif);
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  color: var(--silver);
+  text-align: center;
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+ 
+.vinyl-label-accent {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: 0.85rem;
+  color: var(--green);
+  margin-top: 2px;
+}
+ 
+.vinyl-hole {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--blue-deep);
+  border: 1px solid rgba(204,204,204,0.2);
+  z-index: 11;
+}
+ 
+/* tonearm */
+.tonearm {
+  position: absolute;
+  top: 10%; right: 8%;
+  width: 100px; height: 140px;
+  z-index: 12;
+  transform-origin: top right;
+  animation: tonearm 20s ease-in-out infinite alternate;
+}
+ 
+@keyframes tonearm {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(2deg); }
+}
+ 
+/* HERO SCROLL INDICATOR */
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem; left: 4.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  animation: fadeIn 1s 1.5s forwards;
+  z-index: 5;
+}
+ 
+.scroll-line {
+  width: 40px; height: 1px;
+  background: var(--muted);
+  position: relative;
+  overflow: hidden;
+}
+ 
+.scroll-line::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: var(--green);
+  animation: scanline 2s ease-in-out infinite;
+}
+ 
+@keyframes scanline { 0% { left: -100%; } 100% { left: 100%; } }
+ 
+/* TICKER */
+.hero-ticker {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  overflow: hidden;
+  border-top: 0.5px solid var(--border);
+  padding: 0.7rem 0;
+  background: rgba(44,0,186,0.15);
+  z-index: 5;
+}
+ 
+.ticker-inner {
+  display: flex;
+  white-space: nowrap;
+  animation: ticker 35s linear infinite;
+}
+ 
+.ticker-item {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 2.5rem;
+}
+ 
+.ticker-item .t-accent { color: var(--green); }
+ 
+/* MARQUEE */
+.marquee-divider {
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+  padding: 0.9rem 0;
+  overflow: hidden;
+  background: rgba(44,0,186,0.08);
+}
+ 
+.marquee-track {
+  display: flex;
+  animation: ticker 28s linear infinite;
+  white-space: nowrap;
+}
+ 
+.marquee-word {
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 0 1.75rem;
+}
+ 
+.marquee-word.accent {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: 0.9rem;
+  font-style: normal;
+  color: var(--green);
+}
+ 
+/* SECTION SHARED */
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+ 
+/* MISSION */
+.section-mission {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 4rem;
+  padding: 8rem 4.5rem;
+  border-bottom: 0.5px solid var(--border);
+  position: relative; overflow: hidden;
+}
+ 
+.section-mission::before {
+  content: '';
+  position: absolute;
+  right: -200px; top: -100px;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(44,0,186,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+ 
+.mission-col-left { padding-top: 0.3rem; }
+ 
+.mission-number {
+  font-family: var(--serif);
+  font-size: 6rem;
+  font-weight: 700;
+  color: rgba(44,0,186,0.2);
+  line-height: 1;
+  margin-bottom: 1rem;
+  display: block;
+}
+ 
+.mission-text {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--white);
+}
+ 
+.mission-text .fluid-highlight {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  color: var(--green);
+  font-size: 1.1em;
+}
+ 
+/* PILLARS */
+.section-pillars {
+  padding: 7rem 4.5rem;
+  border-bottom: 0.5px solid var(--border);
+}
+ 
+.pillars-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 3.5rem;
+}
+ 
+.pillars-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+}
+ 
+.pillars-title em {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-style: normal;
+  color: var(--green);
+  font-size: 1.1em;
+}
+ 
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 0.5px solid var(--border);
+}
+ 
+.pillar-card {
+  background: var(--blue-deep);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+}
+ 
+.pillar-card:hover { background: rgba(44,0,186,0.15); }
+ 
+.pillar-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--blue), var(--green));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.5s ease;
+}
+ 
+.pillar-card:hover::after { transform: scaleX(1); }
+ 
+.pillar-num {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--green);
+  margin-bottom: 2rem;
+  display: block;
+}
+ 
+.pillar-big-char {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: 3.5rem;
+  color: rgba(44,0,186,0.35);
+  line-height: 1;
+  margin-bottom: 1rem;
+  display: block;
+}
+ 
+.pillar-name {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+ 
+.pillar-desc {
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.75;
+}
+ 
+/* CONTENT */
+.section-content {
+  padding: 7rem 4.5rem;
+  border-bottom: 0.5px solid var(--border);
+}
+ 
+.content-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 3rem;
+}
+ 
+.content-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+}
+ 
+.content-link {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+ 
+.content-link:hover { opacity: 0.7; }
+ 
+.content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+ 
+.content-card {
+  background: var(--blue-deep);
+  padding: 2rem;
+  cursor: pointer;
+  transition: background 0.3s;
+  position: relative; overflow: hidden;
+}
+ 
+.content-card:hover { background: rgba(44,0,186,0.12); }
+ 
+.content-card.featured { padding: 2.5rem; }
+ 
+.content-type {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+ 
+.content-type::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+ 
+.content-name {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
+}
+ 
+.content-card.featured .content-name { font-size: 1.9rem; }
+ 
+.content-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+ 
+.content-underline {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--blue), var(--green));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.45s ease;
+}
+ 
+.content-card:hover .content-underline { transform: scaleX(1); }
+ 
+/* SHOWS */
+.section-shows {
+  padding: 7rem 4.5rem;
+  border-bottom: 0.5px solid var(--border);
+  background: rgba(44,0,186,0.05);
+}
+ 
+.shows-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 3rem;
+}
+ 
+.shows-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+}
+ 
+.show-row {
+  display: grid;
+  grid-template-columns: 110px 1fr auto auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.75rem 0;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  transition: padding-left 0.3s;
+}
+ 
+.show-row:hover { padding-left: 1rem; }
+ 
+.show-row::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--green);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.3s;
+}
+ 
+.show-row:hover::before { transform: scaleY(1); }
+ 
+.show-date {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  line-height: 1.5;
+}
+ 
+.show-name {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+ 
+.show-venue {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+ 
+.show-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border: 0.5px solid var(--border);
+  border-radius: 100px;
+  color: var(--muted);
+}
+ 
+.show-tag.soon { border-color: rgba(9,255,59,0.4); color: var(--green); }
+ 
+.show-btn {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.5rem 1.25rem;
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: 100px;
+  color: var(--silver);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+ 
+.show-btn:hover { background: var(--green); border-color: var(--green); color: var(--blue-deep); }
+ 
+/* AGENCY */
+.section-agency {
+  padding: 7rem 4.5rem;
+  border-bottom: 0.5px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: start;
+  position: relative; overflow: hidden;
+}
+ 
+.section-agency::before {
+  content: '';
+  position: absolute;
+  left: -200px; bottom: -200px;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(9,255,59,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+ 
+.agency-left {}
+ 
+.agency-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+ 
+.agency-eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--green);
+}
+ 
+.agency-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+ 
+.agency-title-fluid {
+  font-family: var(--fluid); text-shadow: 0 0 12px rgba(9,255,59,0.7), 0 0 30px rgba(9,255,59,0.35), 0 0 60px rgba(9,255,59,0.15);
+  font-size: clamp(2.2rem, 3.2vw, 3.3rem);
+  color: var(--green);
+  display: block;
+  margin-bottom: 1.5rem;
+}
+ 
+.agency-body {
+  font-family: var(--serif);
+  font-size: 1rem;
+  
+  color: rgba(204,204,204,0.6);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+ 
+.agency-services {
+  display: flex; flex-direction: column; gap: 1px;
+  border: 0.5px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+ 
+.agency-service {
+  padding: 1rem 1.25rem;
+  background: rgba(44,0,186,0.08);
+  display: flex; align-items: flex-start; gap: 1rem;
+  transition: background 0.3s;
+}
+ 
+.agency-service:hover { background: rgba(44,0,186,0.2); }
+ 
+.service-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-top: 0.45rem;
+  flex-shrink: 0;
+}
+ 
+.service-text {}
+ 
+.service-name {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+ 
+.service-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+ 
+/* Agency form */
+.agency-form-wrap {
+  background: rgba(44,0,186,0.1);
+  border: 0.5px solid var(--border);
+  padding: 2.5rem;
+}
+ 
+.form-title {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+ 
+.form-subtitle {
+  font-family: var(--serif);
+  
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+ 
+.agency-form { display: flex; flex-direction: column; gap: 0.75rem; }
+ 
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+ 
+.form-input {
+  background: rgba(10,0,53,0.6);
+  border: 0.5px solid var(--border);
+  padding: 0.8rem 1rem;
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  border-radius: 2px;
+}
+ 
+.form-input::placeholder { color: rgba(204,204,204,0.35); }
+.form-input:focus { border-color: rgba(9,255,59,0.4); }
+ 
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+ 
+.form-submit {
+  background: var(--green);
+  border: none;
+  padding: 0.9rem 2rem;
+  color: var(--blue-deep);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 100px;
+  font-weight: 400;
+}
+ 
+.form-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(9,255,59,0.3); }
+ 
+.form-note {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 0.25rem;
+}
+ 
+/* APP TEASER */
+.section-app {
+  padding: 7rem 4.5rem;
+  display: flex; align-items: center; gap: 6rem;
+  border-bottom: 0.5px solid var(--border);
+  background: rgba(27,0,108,0.15);
+}
+ 
+.app-text { flex: 1; }
+ 
+.app-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+ 
+.app-eyebrow .blink {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 1.4s ease-in-out infinite;
+}
+ 
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+ 
+.app-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+}
+ 
+.app-title .fluid { font-family: var(--fluid); color: var(--green); font-size: 1.1em; }
+ 
+.app-body {
+  font-family: var(--serif);
+  
+  font-size: 1rem;
+  color: rgba(204,204,204,0.6);
+  line-height: 1.8;
+  margin: 1.25rem 0 2rem;
+  max-width: 40ch;
+}
+ 
+.app-features { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 2rem; }
+ 
+.app-feat {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.85rem;
+  color: rgba(204,204,204,0.7);
+}
+ 
+.app-feat-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+ 
+/* Phone mockup */
+.app-phone {
+  flex-shrink: 0;
+  width: 210px;
+  border: 0.5px solid rgba(204,204,204,0.12);
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(44,0,186,0.3) 0%, rgba(10,0,53,0.9) 100%);
+  padding: 2rem 1.25rem 1.5rem;
+  position: relative;
+  box-shadow: inset 0 0 60px rgba(44,0,186,0.15);
+}
+ 
+.app-phone::before {
+  content: '';
+  position: absolute;
+  top: 12px; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 4px;
+  border-radius: 2px;
+  background: rgba(204,204,204,0.15);
+}
+ 
+.mock-header {
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+ 
+.mock-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+ 
+.mock-pill {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.04);
+  border: 0.5px solid var(--border);
+}
+ 
+.mock-pill.active {
+  background: rgba(9,255,59,0.15);
+  border-color: rgba(9,255,59,0.3);
+  color: var(--green);
+}
+ 
+.mock-card {
+  background: rgba(255,255,255,0.04);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+ 
+.mock-card-label {
+  font-family: var(--mono);
+  font-size: 0.48rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.3rem;
+}
+ 
+.mock-card-title {
+  font-family: var(--serif);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--white);
+}
+ 
+.mock-bar { height: 2px; border-radius: 1px; background: rgba(255,255,255,0.06); margin-top: 0.5rem; }
+.mock-bar-fill { height: 100%; border-radius: 1px; background: linear-gradient(to right, var(--blue), var(--green)); }
+ 
+/* JOIN */
+.section-join {
+  padding: 8rem 4.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem; align-items: center;
+  border-bottom: 0.5px solid var(--border);
+  position: relative; overflow: hidden;
+}
+ 
+.section-join::after {
+  content: '';
+  position: absolute;
+  right: -100px; top: 50%; transform: translateY(-50%);
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(44,0,186,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+ 
+.join-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1rem;
+}
+ 
+.join-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+ 
+.join-title .fluid { font-family: var(--fluid); color: var(--green); font-size: 1.05em; }
+ 
+.join-body {
+  font-family: var(--serif);
+  
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.75;
+}
+ 
+.join-form { display: flex; flex-direction: column; gap: 0.75rem; position: relative; z-index: 2; }
+ 
+/* FOOTER */
+footer {
+  padding: 5rem 4.5rem 3rem;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  border-top: 0.5px solid var(--border);
+  background: rgba(10,0,53,0.6);
+}
+ 
+.footer-logo {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+ 
+.footer-logo .fluid { font-family: var(--fluid); color: var(--green); }
+ 
+.footer-tagline {
+  font-family: var(--serif);
+  
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 28ch;
+}
+ 
+.footer-col-title {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+ 
+.footer-links { display: flex; flex-direction: column; gap: 0.65rem; }
+ 
+.footer-links a {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  color: rgba(204,204,204,0.45);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+ 
+.footer-links a:hover { color: var(--white); }
+ 
+.footer-bottom {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 0.5px solid var(--border);
+}
+ 
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+ 
+.footer-socials { display: flex; gap: 1.5rem; }
+ 
+.footer-socials a {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+ 
+.footer-socials a:hover { color: var(--green); }
+ 
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+ 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+ 
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+ 
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+ 
+.reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { display: none; }
+  .hero-left { padding: 8rem 1.75rem 5rem; }
+  .section-mission, .section-agency, .section-join { grid-template-columns: 1fr; gap: 2.5rem; padding: 4.5rem 1.75rem; }
+  .section-pillars, .section-content, .section-shows, .section-app { padding: 4.5rem 1.75rem; }
+  .pillars-grid, .content-grid { grid-template-columns: 1fr; }
+  .section-app { flex-direction: column; gap: 3rem; }
+  .app-phone { width: 100%; max-width: 280px; align-self: center; }
+  footer { grid-template-columns: 1fr 1fr; gap: 2.5rem; padding: 3.5rem 1.75rem 2rem; }
+  .footer-brand { grid-column: 1 / -1; }
+  .show-row { grid-template-columns: 80px 1fr; }
+  .show-tag, .show-btn { display: none; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+ 
+<div class="cursor-dot" id="cursor"></div>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    Second <span class="fluid-word">Listen</span>
+  </a>
+  <div class="nav-links">
+    <a href="#content">Content</a>
+    <a href="#shows">Shows</a>
+    <a href="#agency">Artists</a>
+    <a href="#app">App</a>
+    <a href="#join" class="nav-cta">Join</a>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">San Francisco · Est. 2024</p>
+    <h1 class="hero-title">Music that</h1>
+    <span class="hero-title-fluid">moves people.</span>
+    <p class="hero-title-2">—and changes everything.</p>
+    <p class="hero-body">Second Listen is a music culture brand for the people who feel it deeply. Discovery, community, live experiences, and the songs you weren't ready for yet.</p>
+    <div class="hero-actions">
+      <a href="#join" class="btn-primary">Join the community</a>
+      <a href="#shows" class="btn-ghost">Upcoming shows</a>
+    </div>
+  </div>
+ 
+  <div class="hero-right">
+    <div class="vinyl-scene">
+      <div class="vinyl-glow"></div>
+      <div class="vinyl-body">
+        <!-- Ultra-realistic glass vinyl SVG -->
+        <svg viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;border-radius:50%;display:block;">
+          <defs>
+            <!-- base dark glass -->
+            <radialGradient id="vBase" cx="42%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#1a1060"/>
+              <stop offset="40%" stop-color="#08003a"/>
+              <stop offset="100%" stop-color="#020018"/>
+            </radialGradient>
+            <!-- groove shimmer -->
+            <radialGradient id="vGroove" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(44,0,186,0.0)"/>
+              <stop offset="60%" stop-color="rgba(44,0,186,0.15)"/>
+              <stop offset="85%" stop-color="rgba(9,255,59,0.04)"/>
+              <stop offset="100%" stop-color="rgba(44,0,186,0.25)"/>
+            </radialGradient>
+            <!-- glass specular highlight -->
+            <radialGradient id="vSpec1" cx="30%" cy="22%" r="35%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </radialGradient>
+            <!-- secondary specular -->
+            <radialGradient id="vSpec2" cx="72%" cy="75%" r="22%">
+              <stop offset="0%" stop-color="rgba(204,204,204,0.07)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </radialGradient>
+            <!-- edge rim light -->
+            <radialGradient id="vRim" cx="50%" cy="50%" r="50%">
+              <stop offset="82%" stop-color="rgba(255,255,255,0)"/>
+              <stop offset="92%" stop-color="rgba(44,0,186,0.3)"/>
+              <stop offset="98%" stop-color="rgba(204,204,204,0.12)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.06)"/>
+            </radialGradient>
+            <!-- green tint on one quadrant -->
+            <radialGradient id="vGreen" cx="70%" cy="30%" r="40%">
+              <stop offset="0%" stop-color="rgba(9,255,59,0.07)"/>
+              <stop offset="100%" stop-color="rgba(9,255,59,0)"/>
+            </radialGradient>
+            <clipPath id="circleClip">
+              <circle cx="190" cy="190" r="188"/>
+            </clipPath>
+            <filter id="vBlur">
+              <feGaussianBlur stdDeviation="0.4"/>
+            </filter>
+          </defs>
+ 
+          <!-- Base disc -->
+          <circle cx="190" cy="190" r="188" fill="url(#vBase)"/>
+ 
+          <!-- Groove rings — subtle concentric lines to mimic vinyl grooves -->
+          <g clip-path="url(#circleClip)" opacity="0.6">
+            <!-- Dense groove rings using stroke only circles -->
+            <circle cx="190" cy="190" r="170" fill="none" stroke="rgba(44,0,186,0.18)" stroke-width="0.5"/>
+            <circle cx="190" cy="190" r="163" fill="none" stroke="rgba(44,0,186,0.12)" stroke-width="0.5"/>
+            <circle cx="190" cy="190" r="156" fill="none" stroke="rgba(204,204,204,0.06)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="149" fill="none" stroke="rgba(44,0,186,0.14)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="142" fill="none" stroke="rgba(44,0,186,0.1)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="135" fill="none" stroke="rgba(204,204,204,0.05)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="128" fill="none" stroke="rgba(44,0,186,0.12)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="121" fill="none" stroke="rgba(44,0,186,0.08)" stroke-width="0.4"/>
+            <circle cx="190" cy="190" r="114" fill="none" stroke="rgba(204,204,204,0.04)" stroke-width="0.3"/>
+            <circle cx="190" cy="190" r="107" fill="none" stroke="rgba(44,0,186,0.1)" stroke-width="0.3"/>
+          </g>
+ 
+          <!-- Groove shimmer overlay -->
+          <circle cx="190" cy="190" r="188" fill="url(#vGroove)" clip-path="url(#circleClip)"/>
+ 
+          <!-- Green tint reflection -->
+          <circle cx="190" cy="190" r="188" fill="url(#vGreen)" clip-path="url(#circleClip)"/>
+ 
+          <!-- Glass specular highlights -->
+          <ellipse cx="140" cy="110" rx="80" ry="55" fill="url(#vSpec1)" clip-path="url(#circleClip)"/>
+          <ellipse cx="268" cy="285" rx="45" ry="32" fill="url(#vSpec2)" clip-path="url(#circleClip)"/>
+ 
+          <!-- thin bright arc highlight — top left -->
+          <path d="M 60 100 A 150 150 0 0 1 160 40" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-linecap="round" clip-path="url(#circleClip)"/>
+ 
+          <!-- Rim light -->
+          <circle cx="190" cy="190" r="188" fill="url(#vRim)"/>
+ 
+          <!-- Outer edge stroke -->
+          <circle cx="190" cy="190" r="187" fill="none" stroke="rgba(204,204,204,0.08)" stroke-width="1"/>
+ 
+          <!-- Label zone ring -->
+          <circle cx="190" cy="190" r="65" fill="rgba(10,0,40,0.7)" stroke="rgba(204,204,204,0.08)" stroke-width="0.5"/>
+          <!-- label zone inner glass -->
+          <radialGradient id="labelGrad" cx="38%" cy="32%" r="60%">
+            <stop offset="0%" stop-color="rgba(44,0,186,0.4)"/>
+            <stop offset="100%" stop-color="rgba(10,0,40,0.8)"/>
+          </radialGradient>
+          <circle cx="190" cy="190" r="64" fill="url(#labelGrad)"/>
+          <ellipse cx="172" cy="172" rx="28" ry="18" fill="rgba(255,255,255,0.04)"/>
+        </svg>
+      </div>
+ 
+      <!-- Label overlay (counter-rotates so it stays readable) -->
+      <div class="vinyl-label-overlay">
+        <div class="vinyl-label-text">SECOND</div>
+        <div class="vinyl-label-accent">Listen</div>
+        <div class="vinyl-label-text" style="font-size:0.45rem;margin-top:3px;color:rgba(204,204,204,0.4)">SF · 2024</div>
+      </div>
+      <div class="vinyl-hole"></div>
+ 
+      <!-- Tonearm SVG -->
+      <svg class="tonearm" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="85" cy="12" r="9" fill="rgba(204,204,204,0.12)" stroke="rgba(204,204,204,0.2)" stroke-width="0.5"/>
+        <circle cx="85" cy="12" r="5" fill="rgba(44,0,186,0.4)" stroke="rgba(204,204,204,0.15)" stroke-width="0.5"/>
+        <line x1="85" y1="21" x2="20" y2="125" stroke="rgba(204,204,204,0.3)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="85" y1="21" x2="22" y2="127" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" stroke-linecap="round"/>
+        <circle cx="18" cy="127" r="3" fill="rgba(9,255,59,0.6)" stroke="rgba(9,255,59,0.3)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+ 
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+ 
+  <div class="hero-ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item"><span class="t-accent">♪</span> Sample Breakdowns</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Artist Deep Dives</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Rare Performances</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Live Shows · SF Bay Area</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Artist Management</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Music Discovery</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Community</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Sample Breakdowns</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Artist Deep Dives</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Rare Performances</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Live Shows · SF Bay Area</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Artist Management</span>
+      <span class="ticker-item"><span class="t-accent">♪</span> Music Discovery</span>
+      <span class="ticker-item"><span class="t-accent">◈</span> Community</span>
+    </div>
+  </div>
+</section>
+ 
+<!-- MARQUEE -->
+<div class="marquee-divider">
+  <div class="marquee-track">
+    <span class="marquee-word">Culture</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Sound</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Emotion</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Community</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Discovery</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Live Music</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Artists</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Culture</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Sound</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Emotion</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Community</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Discovery</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Live Music</span>
+    <span class="marquee-word accent">·</span>
+    <span class="marquee-word">Artists</span>
+    <span class="marquee-word accent">·</span>
+  </div>
+</div>
+ 
+<!-- MISSION -->
+<section class="section-mission reveal">
+  <div class="mission-col-left">
+    <span class="mission-number">SL</span>
+    <p class="section-label">Our mission</p>
+  </div>
+  <p class="mission-text">
+    We believe music is the fastest way to feel something real. Second Listen exists to bring people closer to the songs, artists, and moments that <span class="fluid-highlight">change everything</span> — through content that goes deeper, shows that stay with you, and a community that actually gets it.
+  </p>
+</section>
+ 
+<!-- PILLARS -->
+<section class="section-pillars reveal" id="content">
+  <div class="pillars-header">
+    <h2 class="pillars-title">What we <em>do</em></h2>
+    <p class="section-label">Three pillars</p>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar-card">
+      <span class="pillar-num">01</span>
+      <span class="pillar-big-char">◎</span>
+      <h3 class="pillar-name">Media</h3>
+      <p class="pillar-desc">Sample breakdowns, artist histories, rare performances, long-form docs. Content that makes you hear music differently — and never the same way twice.</p>
+    </div>
+    <div class="pillar-card">
+      <span class="pillar-num">02</span>
+      <span class="pillar-big-char">◈</span>
+      <h3 class="pillar-name">Community</h3>
+      <p class="pillar-desc">A home for people who feel music deeply. Artist spotlights, listener submissions, and a collective that moves together in the same direction.</p>
+    </div>
+    <div class="pillar-card">
+      <span class="pillar-num">03</span>
+      <span class="pillar-big-char">◉</span>
+      <h3 class="pillar-name">Experience</h3>
+      <p class="pillar-desc">Intimate live shows across the Bay Area. The kind of room where the music actually hits. Tickets, community, and memories that last.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTENT PREVIEW -->
+<section class="section-content reveal">
+  <div class="content-header">
+    <h2 class="content-title">From the feed</h2>
+    <a href="#" class="content-link">Follow us →</a>
+  </div>
+  <div class="content-grid">
+    <div class="content-card featured">
+      <p class="content-type">Sample breakdown</p>
+      <h3 class="content-name">How J Dilla bent time — the swing that changed hip-hop forever</h3>
+      <p class="content-sub">A breakdown of the MPC technique that rewired how producers think about rhythm. Nobody quantized quite like this.</p>
+      <div class="content-underline"></div>
+    </div>
+    <div class="content-card">
+      <p class="content-type">Artist history</p>
+      <h3 class="content-name">Lauryn Hill's lost decade</h3>
+      <p class="content-sub">What happened after the Miseducation, and why it still matters today.</p>
+      <div class="content-underline"></div>
+    </div>
+    <div class="content-card">
+      <p class="content-type">Rare performance</p>
+      <h3 class="content-name">Frank Ocean — Chipotle (2012)</h3>
+      <p class="content-sub">Before Blonde. Before everything. A room of 200 people who had no idea.</p>
+      <div class="content-underline"></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- SHOWS -->
+<section class="section-shows reveal" id="shows">
+  <div class="shows-header">
+    <h2 class="shows-title">Upcoming shows</h2>
+    <p class="section-label">SF Bay Area</p>
+  </div>
+  <div>
+    <div class="show-row">
+      <div class="show-date">JUL 12<br>2025</div>
+      <div>
+        <div class="show-name">Second Listen Vol. 1</div>
+        <div class="show-venue">TBA · San Francisco, CA</div>
+      </div>
+      <span class="show-tag soon">Announcing soon</span>
+      <button class="show-btn" onclick="document.getElementById('join').scrollIntoView({behavior:'smooth'})">Get notified</button>
+    </div>
+    <div class="show-row">
+      <div class="show-date">AUG<br>2025</div>
+      <div>
+        <div class="show-name">Second Listen Vol. 2</div>
+        <div class="show-venue">Bay Area · TBA</div>
+      </div>
+      <span class="show-tag">Coming</span>
+      <button class="show-btn" onclick="document.getElementById('join').scrollIntoView({behavior:'smooth'})">Get notified</button>
+    </div>
+    <div class="show-row">
+      <div class="show-date">FALL<br>2025</div>
+      <div>
+        <div class="show-name">Second Listen Vol. 3</div>
+        <div class="show-venue">Bay Area · TBA</div>
+      </div>
+      <span class="show-tag">Coming</span>
+      <button class="show-btn" onclick="document.getElementById('join').scrollIntoView({behavior:'smooth'})">Get notified</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- AGENCY -->
+<section class="section-agency reveal" id="agency">
+  <div class="agency-left">
+    <p class="agency-eyebrow">Artist representation</p>
+    <h2 class="agency-title">We develop</h2>
+    <span class="agency-title-fluid">real artists.</span>
+    <p class="agency-body">Second Listen isn't just a brand — it's a launchpad. We work directly with emerging artists to build their sound, their audience, and their career. Not just management. A creative partnership.</p>
+ 
+    <div class="agency-services">
+      <div class="agency-service">
+        <div class="service-dot"></div>
+        <div class="service-text">
+          <div class="service-name">Artist management</div>
+          <div class="service-desc">Day-to-day strategy, bookings, deal negotiation, and roadmap building for emerging artists ready to grow.</div>
+        </div>
+      </div>
+      <div class="agency-service">
+        <div class="service-dot"></div>
+        <div class="service-text">
+          <div class="service-name">Content & brand development</div>
+          <div class="service-desc">We help artists build a visual identity, social presence, and content strategy that actually reflects who they are.</div>
+        </div>
+      </div>
+      <div class="agency-service">
+        <div class="service-dot"></div>
+        <div class="service-text">
+          <div class="service-name">Show booking & live production</div>
+          <div class="service-desc">Placement on Second Listen shows and beyond. We handle the logistics so you can focus on performing.</div>
+        </div>
+      </div>
+      <div class="agency-service">
+        <div class="service-dot"></div>
+        <div class="service-text">
+          <div class="service-name">Press & community growth</div>
+          <div class="service-desc">Introductions, placements, and organic community building through the Second Listen network and platform.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="agency-form-wrap">
+    <h3 class="form-title">Work with us</h3>
+    <p class="form-subtitle">Tell us who you are and what you're building.</p>
+    <div class="agency-form">
+      <div class="form-row">
+        <input class="form-input" type="text" placeholder="Artist / stage name">
+        <input class="form-input" type="text" placeholder="Real name">
+      </div>
+      <input class="form-input" type="email" placeholder="Email address">
+      <input class="form-input" type="url" placeholder="Spotify / SoundCloud / link">
+      <select class="form-input" style="appearance:none;-webkit-appearance:none;cursor:pointer">
+        <option value="" disabled selected style="background:#0a0035">Genre / style</option>
+        <option style="background:#0a0035">Hip-hop / R&B</option>
+        <option style="background:#0a0035">Electronic / experimental</option>
+        <option style="background:#0a0035">Indie / alternative</option>
+        <option style="background:#0a0035">Pop</option>
+        <option style="background:#0a0035">Jazz / soul</option>
+        <option style="background:#0a0035">Other</option>
+      </select>
+      <textarea class="form-input form-textarea" placeholder="Tell us what you're working on and what you need most right now..."></textarea>
+      <button class="form-submit" onclick="handleAgencySubmit(this)">Submit your application</button>
+      <p class="form-note">We read every submission. Response within 5 business days.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- APP -->
+<section class="section-app reveal" id="app">
+  <div class="app-text">
+    <p class="app-eyebrow"><span class="blink"></span> Coming soon</p>
+    <h2 class="app-title">The Second Listen <span class="fluid">app</span></h2>
+    <p class="app-body">Discovery, events, and community — all in one place. An app built around the music that didn't click yet, and the people who'll help it land.</p>
+    <div class="app-features">
+      <div class="app-feat"><div class="app-feat-dot"></div><span>Personalized discovery with a human editorial layer</span></div>
+      <div class="app-feat"><div class="app-feat-dot"></div><span>Live events near you, curated by taste not algorithm</span></div>
+      <div class="app-feat"><div class="app-feat-dot"></div><span>Community pulse — what your city is feeling right now</span></div>
+      <div class="app-feat"><div class="app-feat-dot"></div><span>"The Second Listen" — songs you weren't ready for yet</span></div>
+    </div>
+    <a href="#join" class="btn-primary">Join the waitlist</a>
+  </div>
+  <div class="app-phone">
+    <div class="mock-header">Second Listen</div>
+    <div class="mock-tabs">
+      <span class="mock-pill active">Discover</span>
+      <span class="mock-pill">Events</span>
+      <span class="mock-pill">Community</span>
+    </div>
+    <div class="mock-card">
+      <div class="mock-card-label">Editor's pick today</div>
+      <div class="mock-card-title">Sade — "Jezebel"</div>
+      <div class="mock-bar"><div class="mock-bar-fill" style="width:70%"></div></div>
+    </div>
+    <div class="mock-card">
+      <div class="mock-card-label">Your second listen</div>
+      <div class="mock-card-title">Bon Iver — "Holocene"</div>
+      <div class="mock-bar"><div class="mock-bar-fill" style="width:35%"></div></div>
+    </div>
+    <div class="mock-card">
+      <div class="mock-card-label">Show near you</div>
+      <div class="mock-card-title">SF · Tonight · 8pm</div>
+      <div class="mock-bar"><div class="mock-bar-fill" style="width:85%;background:linear-gradient(to right,var(--blue),var(--green))"></div></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- JOIN -->
+<section class="section-join reveal" id="join">
+  <div>
+    <p class="join-eyebrow">Be first</p>
+    <h2 class="join-title">This is just the <span class="fluid">beginning.</span></h2>
+    <p class="join-body">Join the Second Listen community. Early access to shows, content drops, the app waitlist, and everything we build next. Music that moves you — delivered to your inbox.</p>
+  </div>
+  <div>
+    <div class="join-form">
+      <div class="form-row">
+        <input class="form-input" type="text" placeholder="First name">
+        <input class="form-input" type="text" placeholder="Last name">
+      </div>
+      <input class="form-input" type="email" placeholder="Email address">
+      <select class="form-input" style="appearance:none;-webkit-appearance:none;cursor:pointer">
+        <option value="" disabled selected style="background:#0a0035">I'm here as...</option>
+        <option style="background:#0a0035">A music lover / listener</option>
+        <option style="background:#0a0035">An artist or producer</option>
+        <option style="background:#0a0035">A photographer / creative</option>
+        <option style="background:#0a0035">Someone in the industry</option>
+      </select>
+      <button class="form-submit" onclick="handleJoinSubmit(this)">Join Second Listen</button>
+      <p class="form-note" style="color:var(--muted);font-family:var(--mono);font-size:0.58rem;letter-spacing:0.06em;text-align:center">No spam. Just music that matters and early access to everything.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Second <span class="fluid">Listen</span></div>
+    <p class="footer-tagline">A music culture brand for people moved by sound. Based in San Francisco, built for everywhere.</p>
+  </div>
+  <div>
+    <p class="footer-col-title">Navigate</p>
+    <div class="footer-links">
+      <a href="#content">Content</a>
+      <a href="#shows">Shows</a>
+      <a href="#agency">Artists</a>
+      <a href="#app">App</a>
+      <a href="#join">Join</a>
+    </div>
+  </div>
+  <div>
+    <p class="footer-col-title">Follow</p>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">YouTube</a>
+      <a href="#">Spotify</a>
+    </div>
+  </div>
+  <div>
+    <p class="footer-col-title">Contact</p>
+    <div class="footer-links">
+      <a href="#">hello@secondlisten.com</a>
+      <a href="#">Artist submissions</a>
+      <a href="#">Press</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Second Listen. All rights reserved.</span>
+    <div class="footer-socials">
+      <a href="#">IG</a>
+      <a href="#">TK</a>
+      <a href="#">YT</a>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+ 
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => observer.observe(el));
+ 
+  // Form handlers
+  function handleJoinSubmit(btn) {
+    btn.textContent = "You're in. Welcome to Second Listen.";
+    btn.style.background = '#05a828';
+    btn.disabled = true;
+  }
+ 
+  function handleAgencySubmit(btn) {
+    btn.textContent = "Submitted. We'll be in touch.";
+    btn.style.background = '#05a828';
+    btn.disabled = true;
+  }
+ 
+  // Nav shrink on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.padding = window.scrollY > 60 ? '0.85rem 3rem' : '1.25rem 3rem';
+  });
+</script>
+</body>
+</html>
+ 
